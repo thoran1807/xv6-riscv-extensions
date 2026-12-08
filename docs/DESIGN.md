@@ -1,6 +1,10 @@
 # Design
 
-## Where the code is
+[Scheduler](#scheduler) · [Copy-on-write fork](#copy-on-write-fork) · [Alarms](#alarms)
+
+## Scheduler
+
+### Where the code is
 
 Policy and accounting live in `kernel/sched.c`. The rest of xv6 only calls into it:
 
@@ -13,14 +17,14 @@ Policy and accounting live in `kernel/sched.c`. The rest of xv6 only calls into 
 | `sched_should_yield` | timer interrupt | preempt or not |
 | `sched_tick` | timer interrupt on CPU 0 | priority boost |
 
-## Accounting
+### Accounting
 
 Time is read from the `time` register (10 MHz on QEMU) at every transition, not
 counted by sampling at timer ticks. A tick is 100 ms: with sampling, a process that
 runs for 10 ms and sleeps is almost never "caught" running, is charged nothing and is
 never demoted.
 
-## MLFQ
+### MLFQ
 
 **Allotment, not time slice.** CPU time used at a level adds up across sleeps. If
 sleeping reset the count, a process could stay at the top forever by sleeping just
@@ -43,7 +47,7 @@ interrupt from `wakeup`.
 **Boost.** Every 48 ticks all processes return to level 0 with a fresh allotment, so
 long-running work cannot starve, and a process that turns interactive recovers.
 
-## Locking
+### Locking
 
 Each process's scheduling fields are protected by its existing `p->lock`.
 `sched_pick` holds the best candidate's lock while looking at later entries. Locks are
@@ -51,17 +55,86 @@ only taken in table order, so two CPUs scanning at once cannot deadlock. The boo
 takes `p->lock` while holding `tickslock`, the same order `wakeup(&ticks)` already
 uses.
 
-## Tracing
+### Tracing
 
 Printing from the scheduler would change the timings being measured, and would mix
 with program output. With `SCHEDTRACE=1`, intervals go into a fixed buffer of 4096
 entries and are printed only when `schedtrace(1)` asks. Once full, later intervals
 are not recorded.
 
-## Reading the results
+### Reading the results
 
 The numbers come from QEMU, where the timer follows the host clock, so expect a few
 percent of variation between runs. The comparison depends on the workload and on the
 order the jobs are created: FCFS in particular looks very different if the short jobs
 arrive first. CPU time per job is listed in [results.md](results.md) as a check that
 all policies did the same work.
+
+## Copy-on-write fork
+
+### Sharing
+
+`uvmcopy` no longer allocates. For each mapped page it clears `PTE_W` and sets
+`PTE_COW` (bit 8, which RISC-V leaves to software) in the parent, maps the same
+physical page in the child and adds a reference. Pages that were already read-only,
+such as program text, are shared without the flag, so a write to them still kills the
+process.
+
+The parent's page table changes under it. Its stale TLB entries are flushed by the
+`sfence.vma` that xv6 already executes on every return to user space, and a process
+runs on one CPU at a time, so no other CPU can hold them.
+
+### Reference counts
+
+`kalloc.c` keeps one count per physical page under the existing `kmem.lock`.
+`kfree` now means "drop a reference" and only the last one returns the page to the
+free list, so none of its callers had to change. A free of an already free page
+panics.
+
+### Writing
+
+A write fault on a copy-on-write page ends in `cowbreak`:
+
+- **Still shared:** allocate, copy, remap writable, drop the old reference.
+- **Last owner:** make it writable again, with no copy.
+
+The second case needs no lock around the check: if a page has one reference, only its
+owner could add another, and the owner is busy handling the fault.
+
+`copyout` calls `cowbreak` too. The kernel writes to user memory through physical
+addresses, which does not fault, so without this a `read()` in a child would silently
+change the parent.
+
+### Running out of memory
+
+Sharing means `fork()` can succeed when there is not enough memory for the copies it
+might later need. If a copy fails, the writing process is killed (or the system call
+returns -1) and everything else is unaffected. Linux makes the same trade and calls it
+overcommit.
+
+### Measuring it
+
+`uptime()` turned out to be useless here. `fork` copies memory while holding a
+spinlock, so interrupts are off and timer ticks are lost: 200 slow forks "took" exactly
+200 ticks. `forkbench` times a worker process with `waitstat()`, which reads the
+hardware timer.
+
+## Alarms
+
+All of it is in `kernel/alarm.c`; `trap.c` calls it twice.
+
+- **Counting.** Every timer interrupt that lands on the process counts, in user or
+  kernel mode, except while the handler is running. This is sampling: a process that always sleeps just before the tick is
+  not charged.
+- **Delivery** happens only on the way back to user space, by saving the whole
+  trapframe and setting the saved program counter to the handler.
+- **Return.** `sigreturn()` copies the trapframe back. It has to return the saved `a0`,
+  because the system call path overwrites `a0` with the return value.
+- **Saved state is in the kernel**, not on the user stack, so a handler cannot corrupt
+  it. The cost is that alarms cannot nest, which is also why a handler is not
+  interrupted again until it calls `sigreturn()`.
+- **fork()** gives the child the alarm and any handler in progress, so both can call
+  `sigreturn()`. **exec()** clears it, since the handler address means nothing in the
+  new program.
+- `sigalarm()` rejects a negative interval and a handler outside the process.
+  `sigreturn()` outside a handler returns -1.

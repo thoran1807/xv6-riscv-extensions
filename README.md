@@ -6,6 +6,40 @@ Kernel work on top of [xv6-riscv](https://github.com/mit-pdos/xv6-riscv), MIT's
 teaching operating system. The first commit is the xv6 source this started from and
 every commit after it is mine, so `git diff <first commit>` shows exactly what I wrote.
 
+| Added | In one line |
+|---|---|
+| [Copy-on-write `fork()`](#copy-on-write-fork) | Forking a 16 MB process takes 15 pages instead of 4,114 and runs 19 times faster |
+| [CPU schedulers](#pluggable-cpu-scheduler) | FCFS and a multi-level feedback queue beside round-robin, with per-process timing |
+| [User-level alarms](#user-level-alarms) | `sigalarm()` runs a handler periodically; `sigreturn()` resumes where it was |
+
+## Copy-on-write fork
+
+xv6 copies every page of the parent when it forks, even though the child usually calls
+`exec()` and throws the copy away. Now parent and child share the same physical pages,
+marked read-only, and a page is copied only when one of them first writes to it.
+
+`forkbench` on a process with a 16 MB heap, one CPU, mean of three runs:
+
+| | Before | After |
+|---|---:|---:|
+| Memory taken by one `fork()` | 4,114 pages | 15 pages |
+| 200 fork, exit and wait cycles | 24.6 s | 1.3 s |
+
+Both write paths are covered: page faults from user code, and the kernel writing into
+user memory in `copyout()`, which bypasses the page table and so never faults.
+
+## User-level alarms
+
+```c
+sigalarm(5, handler);   // call handler() after every 5 ticks of CPU time
+sigalarm(0, 0);         // stop
+```
+
+The handler ends with `sigreturn()`, and the interrupted code continues with every
+register unchanged. The saved registers stay in the kernel, a handler is never
+interrupted by its own alarm, time spent asleep does not count, and `exec()` cancels
+the alarm.
+
 ## Pluggable CPU scheduler
 
 xv6 ships with round-robin only. This adds two more policies, selected at build time,
@@ -37,7 +71,7 @@ MLFQ more than halves interactive turnaround compared with round-robin, at almos
 cost to the CPU-bound jobs. FCFS finishes CPU-bound jobs first because they were
 created first, and everything behind them waits.
 
-### Also added
+### Also added with it
 
 - `waitstat()`: like `wait()`, and returns the child's turnaround, running, waiting
   and response times, measured with the hardware timer.
@@ -65,10 +99,12 @@ Quit QEMU with `Ctrl-a x`.
 ## Test
 
 ```sh
-make test-sched                        # how each policy schedules, in QEMU
+make test                              # scheduling, copy-on-write and alarms, in QEMU
 make bench                             # regenerate docs/results.md and the graph
 SCHEDULER=MLFQ ./test-xv6.py usertests # xv6's own test suite
 ```
+
+`cowcheck`, `alarmcheck` and `forkbench` can also be run by hand from the xv6 shell.
 
 xv6's test suite is run under `RR` and `MLFQ`. It cannot run under `FCFS`, because
 some of its tests expect a spinning process to be preempted.
