@@ -9,6 +9,7 @@ struct spinlock;
 struct sleeplock;
 struct stat;
 struct superblock;
+struct pstat;
 
 // bio.c
 void            binit(void);
@@ -97,12 +98,25 @@ void            sched(void);
 void            sleep_prepare(void*);
 void            sleep(void);
 void            userinit(void);
-int             kwait(uint64);
+int             kwait(uint64, uint64);
 void            wakeup(void*);
 void            yield(void);
 int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);
+
+// sched.c
+void            schedinit(void);
+int             sched_trace(int);
+void            sched_new(struct proc*);
+void            sched_ready(struct proc*);
+void            sched_switch_in(struct proc*);
+void            sched_switch_out(struct proc*);
+void            sched_stat(struct proc*, struct pstat*);
+void            sched_dump(struct proc*);
+struct proc*    sched_pick(void);
+int             sched_should_yield(void);
+void            sched_tick(uint);
 
 // swtch.S
 void            swtch(struct context*, struct context*);

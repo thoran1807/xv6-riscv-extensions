@@ -78,6 +78,22 @@ struct trapframe {
 
 enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 
+// Scheduling state and accounting; see sched.c. Times are timer units.
+struct schedinfo {
+  uint64 created;
+  uint64 first_run;    // 0 until first scheduled
+  uint64 ended;
+  uint64 ready_since;  // when it last became RUNNABLE
+  uint64 run_since;    // when it was last switched in
+  uint64 running;      // total time on a CPU
+  uint64 waiting;      // total time RUNNABLE
+  uint64 charge_since; // start of the time not yet charged to the level
+  uint64 used;         // CPU time charged at this level
+  int level;           // MLFQ queue, 0 is highest
+  int run_level;       // level when last switched in
+  int expired;         // allotment used up; demote at the next switch
+};
+
 // Per-process state
 struct proc {
   struct spinlock lock;
@@ -88,6 +104,7 @@ struct proc {
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
   int pid;              // Process ID
+  struct schedinfo sched;
 
   // wait_lock must be held when using this:
   struct proc *parent; // Parent process

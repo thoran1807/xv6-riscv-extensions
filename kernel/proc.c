@@ -4,6 +4,7 @@
 #include "riscv.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "pstat.h"
 #include "defs.h"
 
 struct cpu cpus[NCPU];
@@ -52,6 +53,7 @@ procinit(void)
 
   initlock(&pid_lock, "nextpid");
   initlock(&wait_lock, "wait_lock");
+  schedinit();
   for (p = proc; p < &proc[NPROC]; p++) {
     initlock(&p->lock, "proc");
     p->state = UNUSED;
@@ -125,6 +127,7 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  sched_new(p);
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -226,7 +229,7 @@ userinit(void)
 
   p->cwd = namei("/");
 
-  p->state = RUNNABLE;
+  sched_ready(p);
 
   release(&p->lock);
 }
@@ -299,7 +302,7 @@ kfork(void)
   release(&wait_lock);
 
   acquire(&np->lock);
-  np->state = RUNNABLE;
+  sched_ready(np);
   release(&np->lock);
 
   return pid;
@@ -366,9 +369,10 @@ kexit(int status)
 }
 
 // Wait for a child process to exit and return its pid.
+// If stat_addr is non-zero, also copy out its struct pstat.
 // Return -1 if this process has no children.
 int
-kwait(uint64 addr)
+kwait(uint64 addr, uint64 stat_addr)
 {
   struct proc *pp;
   int havekids, pid;
@@ -395,6 +399,16 @@ kwait(uint64 addr)
             release(&wait_lock);
             return -1;
           }
+          if (stat_addr != 0) {
+            struct pstat st;
+            sched_stat(pp, &st);
+            if (copyout(p->pagetable, p->sz, stat_addr, (char *)&st,
+                        sizeof(st)) < 0) {
+              release(&pp->lock);
+              release(&wait_lock);
+              return -1;
+            }
+          }
           pp->parent = 0;
           freeproc(pp);
           release(&pp->lock);
@@ -419,6 +433,26 @@ kwait(uint64 addr)
   }
 }
 
+// Run p until it gives up the CPU. p->lock must be held.
+static void
+run(struct cpu *c, struct proc *p)
+{
+  // Switch to chosen process.  It is the process's job
+  // to release its lock and then reacquire it
+  // before jumping back to us.
+  sched_switch_in(p);
+  c->proc = p;
+  swtch(&c->context, &p->context);
+
+  // Don't re-enable interrupts on release.
+  mycpu()->intena = 0;
+
+  // Process is done running for now.
+  // It should have changed its p->state before coming back.
+  c->proc = 0;
+  sched_switch_out(p);
+}
+
 // Per-CPU process scheduler.
 // Each CPU calls scheduler() after setting itself up.
 // Scheduler never returns.  It loops, doing:
@@ -426,6 +460,8 @@ kwait(uint64 addr)
 //  - swtch to start running that process.
 //  - eventually that process transfers control
 //    via swtch back to the scheduler.
+// The default is round-robin over the table; other policies choose
+// their process in sched_pick().
 void
 scheduler(void)
 {
@@ -443,26 +479,22 @@ scheduler(void)
     intr_off();
 
     int found = 0;
+#ifdef SCHED_RR
     for (p = proc; p < &proc[NPROC]; p++) {
       acquire(&p->lock);
       if (p->state == RUNNABLE) {
-        // Switch to chosen process.  It is the process's job
-        // to release its lock and then reacquire it
-        // before jumping back to us.
-        p->state = RUNNING;
-        c->proc = p;
-        swtch(&c->context, &p->context);
-
-        // Don't re-enable interrupts on release.
-        mycpu()->intena = 0;
-
-        // Process is done running for now.
-        // It should have changed its p->state before coming back.
-        c->proc = 0;
+        run(c, p);
         found = 1;
       }
       release(&p->lock);
     }
+#else
+    if ((p = sched_pick()) != 0) {
+      run(c, p);
+      release(&p->lock);
+      found = 1;
+    }
+#endif
     if (found == 0) {
       // nothing to run; stop running on this core until an interrupt.
       asm volatile("wfi");
@@ -503,7 +535,7 @@ yield(void)
 {
   struct proc *p = myproc();
   acquire(&p->lock);
-  p->state = RUNNABLE;
+  sched_ready(p);
   sched();
   release(&p->lock);
 }
@@ -589,7 +621,7 @@ wakeup(void *chan)
       // If this waiting process has gotten so far as to actually
       // go to sleep, also set it back to RUNNING.
       if (p->state == SLEEPING) {
-        p->state = RUNNABLE;
+        sched_ready(p);
       }
     }
     release(&p->lock);
@@ -610,7 +642,7 @@ kkill(int pid)
       p->killed = 1;
       if (p->state == SLEEPING) {
         // Wake process from sleep().
-        p->state = RUNNABLE;
+        sched_ready(p);
       }
       release(&p->lock);
       return 0;
@@ -697,6 +729,7 @@ procdump(void)
     else
       state = "???";
     printk("%d %s %s", p->pid, state, p->name);
+    sched_dump(p);
     printk("\n");
   }
 }

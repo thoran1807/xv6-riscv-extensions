@@ -28,7 +28,8 @@ OBJS = \
   $K/sysfile.o \
   $K/kernelvec.o \
   $K/plic.o \
-  $K/virtio_disk.o
+  $K/virtio_disk.o \
+  $K/sched.o
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin
@@ -88,12 +89,31 @@ ifneq ($(shell $(CC) -dumpspecs 2>/dev/null | grep -e '[^f]nopie'),)
 CFLAGS += -fno-pie -nopie
 endif
 
+# Scheduling policy: RR (default), FCFS or MLFQ. SCHEDTRACE=1 also records
+# every run interval, for tools/schedbench.py.
+SCHEDULER ?= RR
+ifeq ($(filter $(SCHEDULER),RR FCFS MLFQ),)
+$(error SCHEDULER must be RR, FCFS or MLFQ)
+endif
+CFLAGS += -DSCHED_$(SCHEDULER)
+ifdef SCHEDTRACE
+CFLAGS += -DSCHEDTRACE
+endif
+
 LDFLAGS = -z max-page-size=4096
 
 $K/kernel: $(OBJS) $K/kernel.ld
 	$(LD) $(LDFLAGS) -T $K/kernel.ld -o $K/kernel $(OBJS) 
 	$(OBJDUMP) -S $K/kernel > $K/kernel.asm
 	$(OBJDUMP) -t $K/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d' > $K/kernel.sym
+
+# Rebuild what depends on the policy when it changes.
+$K/proc.o $K/sched.o $K/trap.o: .sched-config
+
+.sched-config: FORCE
+	@echo '$(SCHEDULER) $(SCHEDTRACE)' | cmp -s - $@ || echo '$(SCHEDULER) $(SCHEDTRACE)' > $@
+
+FORCE:
 
 $K/%.o: $K/%.S
 	$(CC) -march=rv64gc -g $(DETFLAGS) -c -o $@ $<
@@ -150,6 +170,7 @@ UPROGS=\
 	$U/_forphan\
 	$U/_dorphan\
 	$U/_sync\
+	$U/_schedbench\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
@@ -159,7 +180,7 @@ fs.img: mkfs/mkfs README $(UPROGS)
 clean: 
 	rm -f *.tex *.dvi *.idx *.aux *.log *.ind *.ilg \
 	*/*.o */*.d */*.asm */*.sym \
-	$K/kernel fs.img \
+	$K/kernel fs.img .sched-config \
 	mkfs/mkfs .gdbinit \
         $U/usys.S \
 	$(UPROGS)
@@ -200,5 +221,12 @@ check-qemu-version:
 	fi
 
 .PHONY: fmt
+# Scheduler behaviour tests, and the comparison in docs/results.md.
+test-sched:
+	python3 -m unittest discover -s tests -v
+
+bench:
+	python3 tools/schedbench.py
+
 fmt:
 	clang-format -i $(wildcard kernel/*.[ch] user/*.[ch] mkfs/*.c)
