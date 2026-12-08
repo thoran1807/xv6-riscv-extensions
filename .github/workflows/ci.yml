@@ -3,12 +3,12 @@ name: CI
 on: [push, pull_request]
 
 jobs:
-  scheduler:
+  features:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-misc
-      - run: make test-sched
+      - run: make test
 
   usertests:
     runs-on: ubuntu-24.04

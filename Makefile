@@ -171,6 +171,8 @@ UPROGS=\
 	$U/_dorphan\
 	$U/_sync\
 	$U/_schedbench\
+	$U/_forkbench\
+	$U/_cowcheck\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
@@ -221,8 +223,8 @@ check-qemu-version:
 	fi
 
 .PHONY: fmt
-# Scheduler behaviour tests, and the comparison in docs/results.md.
-test-sched:
+# Scheduler and copy-on-write tests, and the comparison in docs/results.md.
+test:
 	python3 -m unittest discover -s tests -v
 
 bench:
