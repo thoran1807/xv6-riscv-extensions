@@ -3,8 +3,8 @@
 [![CI](https://github.com/thoran1807/xv6-riscv-extensions/actions/workflows/ci.yml/badge.svg)](https://github.com/thoran1807/xv6-riscv-extensions/actions/workflows/ci.yml)
 
 Kernel work on top of [xv6-riscv](https://github.com/mit-pdos/xv6-riscv), MIT's
-teaching operating system. The first commit is xv6 itself; every commit after it is
-mine, so `git diff <first commit>` shows exactly what I wrote.
+teaching operating system. The first commit is the xv6 source this started from and
+every commit after it is mine, so `git diff <first commit>` shows exactly what I wrote.
 
 ## Pluggable CPU scheduler
 
