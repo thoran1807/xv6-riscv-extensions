@@ -154,6 +154,10 @@ int             fetchstr(uint64, char*, int);
 int             fetchaddr(uint64, uint64*);
 void            syscall();
 
+// alarm.c
+void            alarm_tick(struct proc*);
+void            alarm_deliver(struct proc*);
+
 // trap.c
 extern uint     ticks;
 void            trapinit(void);

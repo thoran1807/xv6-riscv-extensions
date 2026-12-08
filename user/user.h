@@ -28,6 +28,8 @@ int sync(void);
 struct pstat;
 int waitstat(int *, struct pstat *);
 int schedtrace(int);
+int sigalarm(int, void (*)(void));
+int sigreturn(void);
 
 // ulib.c
 int stat(const char *, struct stat *);

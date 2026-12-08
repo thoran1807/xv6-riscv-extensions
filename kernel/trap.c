@@ -82,10 +82,14 @@ usertrap(void)
   if (killed(p))
     kexit(-1);
 
+  if (which_dev == 2)
+    alarm_tick(p);
+
   // give up the CPU if this is a timer interrupt.
   if (which_dev == 2 && sched_should_yield())
     yield();
 
+  alarm_deliver(p);
   prepare_return();
 
   // the user page table to switch to, for trampoline.S
@@ -153,6 +157,10 @@ kerneltrap()
            r_stval());
     panic("kerneltrap");
   }
+
+  // time spent in system calls counts towards the alarm too.
+  if (which_dev == 2 && myproc() != 0)
+    alarm_tick(myproc());
 
   // give up the CPU if this is a timer interrupt.
   if (which_dev == 2 && myproc() != 0 && sched_should_yield())

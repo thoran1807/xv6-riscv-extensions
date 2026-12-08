@@ -29,7 +29,8 @@ OBJS = \
   $K/kernelvec.o \
   $K/plic.o \
   $K/virtio_disk.o \
-  $K/sched.o
+  $K/sched.o \
+  $K/alarm.o
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin
@@ -173,6 +174,7 @@ UPROGS=\
 	$U/_schedbench\
 	$U/_forkbench\
 	$U/_cowcheck\
+	$U/_alarmcheck\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
@@ -223,7 +225,7 @@ check-qemu-version:
 	fi
 
 .PHONY: fmt
-# Scheduler and copy-on-write tests, and the comparison in docs/results.md.
+# Scheduler, copy-on-write and alarm tests, and the comparison in docs/results.md.
 test:
 	python3 -m unittest discover -s tests -v
 

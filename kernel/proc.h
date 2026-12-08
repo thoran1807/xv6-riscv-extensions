@@ -94,6 +94,15 @@ struct schedinfo {
   int expired;         // allotment used up; demote at the next switch
 };
 
+// sigalarm() state; see alarm.c.
+struct alarm {
+  int interval;           // ticks between calls, 0 when off
+  int elapsed;            // CPU ticks since the last call
+  int active;             // the handler has not called sigreturn() yet
+  uint64 handler;         // user address
+  struct trapframe saved; // registers to resume with
+};
+
 // Per-process state
 struct proc {
   struct spinlock lock;
@@ -118,4 +127,5 @@ struct proc {
   struct file *ofile[NOFILE];  // Open files
   struct inode *cwd;           // Current directory
   char name[16];               // Process name (debugging)
+  struct alarm alarm;
 };

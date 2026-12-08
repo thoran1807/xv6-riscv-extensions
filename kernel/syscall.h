@@ -23,3 +23,5 @@
 #define SYS_sync   22
 #define SYS_waitstat   23
 #define SYS_schedtrace 24
+#define SYS_sigalarm   25
+#define SYS_sigreturn  26

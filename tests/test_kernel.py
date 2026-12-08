@@ -1,4 +1,4 @@
-"""Boots xv6 and runs the copy-on-write checks inside it."""
+"""Boots xv6 and runs the copy-on-write and alarm checks inside it."""
 
 import re
 import sys
@@ -31,6 +31,11 @@ class Checks:
     def test_copy_on_write(self):
         self.check("cowcheck", ["isolation", "large", "exhaustion", "system_calls",
                                 "text_stays_read_only", "contention", "shrink"])
+
+    def test_alarms(self):
+        self.check("alarmcheck", ["periodic", "disable", "registers", "no_reentry",
+                                  "cpu_time_only", "bad_arguments", "across_fork",
+                                  "fork_inside_handler", "across_exec"])
 
 
 class RoundRobinThreeCpus(Checks, unittest.TestCase):

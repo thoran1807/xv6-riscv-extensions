@@ -45,3 +45,5 @@ entry("uptime");
 entry("sync");
 entry("waitstat");
 entry("schedtrace");
+entry("sigalarm");
+entry("sigreturn");

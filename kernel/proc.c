@@ -171,6 +171,7 @@ freeproc(struct proc *p)
   p->chan = 0;
   p->killed = 0;
   p->xstate = 0;
+  memset(&p->alarm, 0, sizeof(p->alarm));
   p->state = UNUSED;
 }
 
@@ -284,6 +285,9 @@ kfork(void)
 
   // Cause fork to return 0 in the child.
   np->trapframe->a0 = 0;
+
+  // The child inherits the alarm, including a handler in progress.
+  np->alarm = p->alarm;
 
   // increment reference counts on open file descriptors.
   for (i = 0; i < NOFILE; i++)

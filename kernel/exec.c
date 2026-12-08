@@ -136,6 +136,8 @@ kexec(char *path, char **argv)
   p->trapframe->epc = elf.entry; // initial program counter = ulib.c:start()
   p->trapframe->sp = sp;         // initial stack pointer
   proc_freepagetable(oldpagetable, oldsz);
+  // The handler's address means nothing in the new program.
+  memset(&p->alarm, 0, sizeof(p->alarm));
 
   return argc; // this ends up in a0, the first argument to main(argc, argv)
 
