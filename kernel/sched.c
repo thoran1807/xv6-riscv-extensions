@@ -156,6 +156,10 @@ sched_switch_out(struct proc *p)
   }
 #endif
 
+  // yield() marks a process ready while it is still on the CPU. Start its
+  // waiting clock here so that time is not counted as both.
+  if (p->state == RUNNABLE)
+    p->sched.ready_since = now;
   if (p->state == ZOMBIE)
     p->sched.ended = now;
 }
