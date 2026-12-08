@@ -24,7 +24,7 @@ class Checks:
 
     def check(self, program, expected):
         output = self.machine.run(
-            program, rf"{program}: (all passed|FAILED.*)\n|panic.*\n", timeout=300)
+            program, rf"{program}: (all passed|FAILED.*)\n\$ |panic.*\n", timeout=300)
         self.assertRegex(output, rf"{program}: all passed", output)
         self.assertEqual(re.findall(r"\bok (\w+)$", output, re.M), expected, output)
 

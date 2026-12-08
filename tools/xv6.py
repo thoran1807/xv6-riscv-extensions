@@ -26,9 +26,9 @@ class Xv6:
             stderr=subprocess.STDOUT, start_new_session=True,
         )
         self.output = ""
-        # Input typed before the console is set up is lost.
-        self.expect("init: starting sh", timeout=60)
-        time.sleep(0.5)
+        # Wait for the first prompt: earlier input is lost, and a prompt left
+        # unread would be taken for the end of the first command.
+        self.expect(r"init: starting sh\n\$ ", timeout=60)
 
     def expect(self, pattern, timeout=60, since=0):
         """Waits for pattern and returns everything printed after `since`."""
