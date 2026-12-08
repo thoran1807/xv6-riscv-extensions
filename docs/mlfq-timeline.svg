@@ -1,0 +1,215 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="346" viewBox="0 0 1000 346" font-family="system-ui, sans-serif" font-size="12">
+<style>
+.surface{fill:#fff}.ink{fill:#191919}.muted{fill:#666}.rule{stroke:#e4e4e4}
+.boost{stroke:#888;stroke-dasharray:4 4}
+.cpu{fill:#257de0}.mixed{fill:#f47230}.interactive{fill:#00b894}
+@media (prefers-color-scheme: dark){
+.surface{fill:#191919}.ink{fill:#efefef}.muted{fill:#9c9c9c}.rule{stroke:#333}
+.cpu{fill:#338ced}.mixed{fill:#e76624}.interactive{fill:#00a888}}
+</style>
+<rect class="surface" width="1000" height="346"/>
+<text class="ink" x="16" y="26" font-size="15" font-weight="600">MLFQ: queue in which each process ran</text>
+<rect class="cpu" x="150" y="40" width="12" height="12" rx="2"/>
+<text class="ink" x="168" y="50">cpu</text>
+<rect class="mixed" x="270" y="40" width="12" height="12" rx="2"/>
+<text class="ink" x="288" y="50">mixed</text>
+<rect class="interactive" x="390" y="40" width="12" height="12" rx="2"/>
+<text class="ink" x="408" y="50">interactive</text>
+<line class="boost" x1="522" y1="39" x2="522" y2="53"/>
+<text class="ink" x="530" y="50">priority boost</text>
+<line class="rule" x1="16" y1="76" x2="980" y2="76"/>
+<text class="ink" x="16" y="100" font-weight="600">Queue 0</text>
+<text class="muted" x="16" y="118">highest, 1 tick</text>
+<line class="rule" x1="16" y1="132" x2="980" y2="132"/>
+<text class="ink" x="16" y="156" font-weight="600">Queue 1</text>
+<text class="muted" x="16" y="174">4 ticks</text>
+<line class="rule" x1="16" y1="188" x2="980" y2="188"/>
+<text class="ink" x="16" y="212" font-weight="600">Queue 2</text>
+<text class="muted" x="16" y="230">8 ticks</text>
+<line class="rule" x1="16" y1="244" x2="980" y2="244"/>
+<text class="ink" x="16" y="268" font-weight="600">Queue 3</text>
+<text class="muted" x="16" y="286">lowest, 16 ticks</text>
+<line class="rule" x1="16" y1="300" x2="980" y2="300"/>
+<rect class="cpu" x="150.0" y="83" width="10.1" height="12"><title>cpu (pid 13), queue 0, 138 ms</title></rect>
+<rect class="cpu" x="160.1" y="83" width="7.4" height="12"><title>cpu (pid 14), queue 0, 100 ms</title></rect>
+<rect class="mixed" x="167.5" y="97" width="7.5" height="12"><title>mixed (pid 15), queue 0, 103 ms</title></rect>
+<rect class="interactive" x="175.1" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 11 ms</title></rect>
+<rect class="interactive" x="175.9" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="176.7" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="cpu" x="177.6" y="139" width="5.0" height="12"><title>cpu (pid 13), queue 1, 68 ms</title></rect>
+<rect class="interactive" x="182.6" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="183.5" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="184.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 9 ms</title></rect>
+<rect class="cpu" x="185.0" y="139" width="5.1" height="12"><title>cpu (pid 14), queue 1, 69 ms</title></rect>
+<rect class="interactive" x="190.0" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 8 ms</title></rect>
+<rect class="interactive" x="190.7" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 9 ms</title></rect>
+<rect class="interactive" x="191.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 9 ms</title></rect>
+<rect class="mixed" x="192.0" y="153" width="5.6" height="12"><title>mixed (pid 15), queue 1, 76 ms</title></rect>
+<rect class="interactive" x="197.6" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="198.4" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="199.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="cpu" x="200.2" y="139" width="4.8" height="12"><title>cpu (pid 13), queue 1, 65 ms</title></rect>
+<rect class="interactive" x="205.0" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 9 ms</title></rect>
+<rect class="interactive" x="205.6" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 8 ms</title></rect>
+<rect class="interactive" x="206.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="cpu" x="207.2" y="139" width="5.3" height="12"><title>cpu (pid 14), queue 1, 72 ms</title></rect>
+<rect class="interactive" x="212.5" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="213.4" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 13 ms</title></rect>
+<rect class="interactive" x="214.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="mixed" x="215.2" y="153" width="4.8" height="12"><title>mixed (pid 15), queue 1, 66 ms</title></rect>
+<rect class="interactive" x="220.0" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="220.9" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 14 ms</title></rect>
+<rect class="interactive" x="221.9" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 13 ms</title></rect>
+<rect class="cpu" x="222.8" y="139" width="4.6" height="12"><title>cpu (pid 13), queue 1, 63 ms</title></rect>
+<rect class="interactive" x="227.5" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="228.4" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="229.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 9 ms</title></rect>
+<rect class="cpu" x="230.0" y="139" width="5.0" height="12"><title>cpu (pid 14), queue 1, 68 ms</title></rect>
+<rect class="interactive" x="235.0" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 9 ms</title></rect>
+<rect class="interactive" x="235.7" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 10 ms</title></rect>
+<rect class="interactive" x="236.4" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 11 ms</title></rect>
+<rect class="mixed" x="237.3" y="153" width="4.3" height="12"><title>mixed (pid 15), queue 1, 58 ms</title></rect>
+<rect class="cpu" x="241.6" y="139" width="1.5" height="12"><title>cpu (pid 13), queue 1, 12 ms</title></rect>
+<rect class="interactive" x="242.4" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="243.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 11 ms</title></rect>
+<rect class="cpu" x="244.1" y="139" width="13.4" height="12"><title>cpu (pid 14), queue 1, 182 ms</title></rect>
+<rect class="mixed" x="257.5" y="153" width="15.0" height="12"><title>mixed (pid 15), queue 1, 204 ms</title></rect>
+<rect class="interactive" x="272.5" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 8 ms</title></rect>
+<rect class="cpu" x="273.1" y="139" width="14.3" height="12"><title>cpu (pid 13), queue 1, 195 ms</title></rect>
+<rect class="interactive" x="287.4" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 12 ms</title></rect>
+<rect class="interactive" x="288.3" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 9 ms</title></rect>
+<rect class="interactive" x="289.0" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 8 ms</title></rect>
+<rect class="cpu" x="289.6" y="195" width="5.3" height="12"><title>cpu (pid 14), queue 2, 73 ms</title></rect>
+<rect class="interactive" x="294.9" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 12 ms</title></rect>
+<rect class="interactive" x="295.8" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 11 ms</title></rect>
+<rect class="interactive" x="296.6" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 12 ms</title></rect>
+<rect class="mixed" x="297.5" y="209" width="4.9" height="12"><title>mixed (pid 15), queue 2, 67 ms</title></rect>
+<rect class="interactive" x="302.4" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 12 ms</title></rect>
+<rect class="interactive" x="303.3" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 12 ms</title></rect>
+<rect class="interactive" x="304.2" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 9 ms</title></rect>
+<rect class="cpu" x="304.9" y="195" width="5.1" height="12"><title>cpu (pid 13), queue 2, 69 ms</title></rect>
+<rect class="interactive" x="309.9" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 9 ms</title></rect>
+<rect class="interactive" x="310.6" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 9 ms</title></rect>
+<rect class="interactive" x="311.3" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 8 ms</title></rect>
+<rect class="cpu" x="311.9" y="195" width="5.5" height="12"><title>cpu (pid 14), queue 2, 75 ms</title></rect>
+<rect class="interactive" x="317.4" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 8 ms</title></rect>
+<rect class="interactive" x="318.0" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 8 ms</title></rect>
+<rect class="interactive" x="318.6" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 10 ms</title></rect>
+<rect class="mixed" x="319.3" y="209" width="2.6" height="12"><title>mixed (pid 15), queue 2, 36 ms</title></rect>
+<rect class="cpu" x="322.0" y="195" width="2.9" height="12"><title>cpu (pid 13), queue 2, 40 ms</title></rect>
+<rect class="interactive" x="324.9" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 12 ms</title></rect>
+<rect class="interactive" x="325.7" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 11 ms</title></rect>
+<rect class="interactive" x="326.6" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 11 ms</title></rect>
+<rect class="cpu" x="327.4" y="195" width="5.0" height="12"><title>cpu (pid 14), queue 2, 68 ms</title></rect>
+<rect class="cpu" x="332.4" y="83" width="7.5" height="12"><title>cpu (pid 14), queue 0, 103 ms</title></rect>
+<rect class="mixed" x="339.9" y="97" width="7.5" height="12"><title>mixed (pid 15), queue 0, 102 ms</title></rect>
+<rect class="cpu" x="347.5" y="83" width="7.4" height="12"><title>cpu (pid 13), queue 0, 101 ms</title></rect>
+<rect class="interactive" x="354.9" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="355.8" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="356.6" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="cpu" x="357.5" y="139" width="4.9" height="12"><title>cpu (pid 14), queue 1, 67 ms</title></rect>
+<rect class="interactive" x="362.4" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 11 ms</title></rect>
+<rect class="interactive" x="363.3" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 10 ms</title></rect>
+<rect class="interactive" x="364.0" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 10 ms</title></rect>
+<rect class="mixed" x="364.7" y="153" width="5.1" height="12"><title>mixed (pid 15), queue 1, 69 ms</title></rect>
+<rect class="interactive" x="369.8" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="370.7" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 9 ms</title></rect>
+<rect class="interactive" x="371.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="cpu" x="372.2" y="139" width="5.2" height="12"><title>cpu (pid 13), queue 1, 70 ms</title></rect>
+<rect class="interactive" x="377.3" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 10 ms</title></rect>
+<rect class="interactive" x="378.1" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 11 ms</title></rect>
+<rect class="interactive" x="378.9" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="cpu" x="379.8" y="139" width="5.1" height="12"><title>cpu (pid 14), queue 1, 69 ms</title></rect>
+<rect class="interactive" x="384.9" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="385.8" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 13 ms</title></rect>
+<rect class="interactive" x="386.7" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 13 ms</title></rect>
+<rect class="mixed" x="387.7" y="153" width="4.6" height="12"><title>mixed (pid 15), queue 1, 63 ms</title></rect>
+<rect class="interactive" x="392.3" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 9 ms</title></rect>
+<rect class="interactive" x="393.0" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 9 ms</title></rect>
+<rect class="interactive" x="393.7" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="cpu" x="394.5" y="139" width="5.1" height="12"><title>cpu (pid 13), queue 1, 70 ms</title></rect>
+<rect class="interactive" x="399.7" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 8 ms</title></rect>
+<rect class="interactive" x="400.3" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 11 ms</title></rect>
+<rect class="interactive" x="401.1" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 10 ms</title></rect>
+<rect class="cpu" x="401.8" y="139" width="5.2" height="12"><title>cpu (pid 14), queue 1, 71 ms</title></rect>
+<rect class="interactive" x="407.0" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 8 ms</title></rect>
+<rect class="interactive" x="407.6" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 9 ms</title></rect>
+<rect class="interactive" x="408.3" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 12 ms</title></rect>
+<rect class="mixed" x="409.2" y="153" width="5.3" height="12"><title>mixed (pid 15), queue 1, 72 ms</title></rect>
+<rect class="interactive" x="414.4" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 13 ms</title></rect>
+<rect class="interactive" x="415.3" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 11 ms</title></rect>
+<rect class="interactive" x="416.2" y="111" width="1.5" height="12"><title>interactive (pid 18), queue 0, 11 ms</title></rect>
+<rect class="cpu" x="417.0" y="139" width="4.8" height="12"><title>cpu (pid 13), queue 1, 66 ms</title></rect>
+<rect class="interactive" x="421.8" y="111" width="1.5" height="12"><title>interactive (pid 16), queue 0, 12 ms</title></rect>
+<rect class="interactive" x="422.6" y="111" width="1.5" height="12"><title>interactive (pid 17), queue 0, 12 ms</title></rect>
+<rect class="cpu" x="423.5" y="139" width="13.0" height="12"><title>cpu (pid 14), queue 1, 178 ms</title></rect>
+<rect class="mixed" x="436.6" y="153" width="1.5" height="12"><title>mixed (pid 15), queue 1, 16 ms</title></rect>
+<rect class="interactive" x="437.8" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 12 ms</title></rect>
+<rect class="cpu" x="438.6" y="139" width="12.7" height="12"><title>cpu (pid 13), queue 1, 172 ms</title></rect>
+<rect class="interactive" x="451.3" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 12 ms</title></rect>
+<rect class="interactive" x="452.2" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 8 ms</title></rect>
+<rect class="mixed" x="452.8" y="153" width="13.2" height="12"><title>mixed (pid 15), queue 1, 180 ms</title></rect>
+<rect class="interactive" x="466.1" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 8 ms</title></rect>
+<rect class="interactive" x="466.7" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 9 ms</title></rect>
+<rect class="interactive" x="467.3" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 8 ms</title></rect>
+<rect class="cpu" x="467.9" y="195" width="5.5" height="12"><title>cpu (pid 14), queue 2, 76 ms</title></rect>
+<rect class="interactive" x="473.4" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 11 ms</title></rect>
+<rect class="interactive" x="474.3" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 9 ms</title></rect>
+<rect class="interactive" x="474.9" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 8 ms</title></rect>
+<rect class="cpu" x="475.5" y="195" width="5.3" height="12"><title>cpu (pid 13), queue 2, 72 ms</title></rect>
+<rect class="interactive" x="480.8" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 9 ms</title></rect>
+<rect class="interactive" x="481.5" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 8 ms</title></rect>
+<rect class="interactive" x="482.1" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 8 ms</title></rect>
+<rect class="mixed" x="482.7" y="209" width="5.6" height="12"><title>mixed (pid 15), queue 2, 76 ms</title></rect>
+<rect class="interactive" x="488.3" y="167" width="1.5" height="12"><title>interactive (pid 16), queue 1, 0 ms</title></rect>
+<rect class="interactive" x="488.4" y="167" width="1.5" height="12"><title>interactive (pid 17), queue 1, 0 ms</title></rect>
+<rect class="interactive" x="488.4" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 9 ms</title></rect>
+<rect class="cpu" x="489.1" y="195" width="6.7" height="12"><title>cpu (pid 14), queue 2, 91 ms</title></rect>
+<rect class="interactive" x="495.8" y="167" width="1.5" height="12"><title>interactive (pid 18), queue 1, 0 ms</title></rect>
+<rect class="cpu" x="495.8" y="195" width="51.9" height="12"><title>cpu (pid 13), queue 2, 707 ms</title></rect>
+<rect class="mixed" x="547.7" y="209" width="1.5" height="12"><title>mixed (pid 15), queue 2, 9 ms</title></rect>
+<rect class="cpu" x="548.3" y="195" width="43.9" height="12"><title>cpu (pid 14), queue 2, 598 ms</title></rect>
+<rect class="mixed" x="592.3" y="209" width="21.9" height="12"><title>mixed (pid 15), queue 2, 298 ms</title></rect>
+<rect class="cpu" x="614.2" y="251" width="1.5" height="12"><title>cpu (pid 13), queue 3, 6 ms</title></rect>
+<rect class="mixed" x="614.6" y="209" width="1.5" height="12"><title>mixed (pid 15), queue 2, 1 ms</title></rect>
+<rect class="cpu" x="614.7" y="251" width="7.4" height="12"><title>cpu (pid 14), queue 3, 101 ms</title></rect>
+<rect class="mixed" x="622.1" y="209" width="21.0" height="12"><title>mixed (pid 15), queue 2, 287 ms</title></rect>
+<rect class="cpu" x="643.1" y="251" width="1.5" height="12"><title>cpu (pid 13), queue 3, 17 ms</title></rect>
+<rect class="mixed" x="644.4" y="209" width="1.5" height="12"><title>mixed (pid 15), queue 2, 0 ms</title></rect>
+<rect class="cpu" x="644.4" y="251" width="7.4" height="12"><title>cpu (pid 14), queue 3, 101 ms</title></rect>
+<rect class="mixed" x="651.8" y="209" width="7.4" height="12"><title>mixed (pid 15), queue 2, 101 ms</title></rect>
+<rect class="cpu" x="659.2" y="251" width="29.7" height="12"><title>cpu (pid 13), queue 3, 405 ms</title></rect>
+<rect class="cpu" x="689.0" y="83" width="7.5" height="12"><title>cpu (pid 13), queue 0, 102 ms</title></rect>
+<rect class="cpu" x="696.5" y="83" width="7.4" height="12"><title>cpu (pid 14), queue 0, 101 ms</title></rect>
+<rect class="mixed" x="703.9" y="97" width="7.4" height="12"><title>mixed (pid 15), queue 0, 101 ms</title></rect>
+<rect class="cpu" x="711.3" y="139" width="29.7" height="12"><title>cpu (pid 13), queue 1, 405 ms</title></rect>
+<rect class="cpu" x="741.1" y="139" width="29.8" height="12"><title>cpu (pid 14), queue 1, 406 ms</title></rect>
+<rect class="mixed" x="770.9" y="153" width="6.4" height="12"><title>mixed (pid 15), queue 1, 87 ms</title></rect>
+<rect class="cpu" x="777.3" y="195" width="1.5" height="12"><title>cpu (pid 13), queue 2, 14 ms</title></rect>
+<rect class="mixed" x="778.3" y="153" width="1.5" height="12"><title>mixed (pid 15), queue 1, 0 ms</title></rect>
+<rect class="cpu" x="778.3" y="195" width="7.4" height="12"><title>cpu (pid 14), queue 2, 101 ms</title></rect>
+<rect class="mixed" x="785.8" y="153" width="21.1" height="12"><title>mixed (pid 15), queue 1, 287 ms</title></rect>
+<rect class="cpu" x="806.8" y="195" width="1.5" height="12"><title>cpu (pid 13), queue 2, 16 ms</title></rect>
+<rect class="mixed" x="808.0" y="153" width="1.5" height="12"><title>mixed (pid 15), queue 1, 0 ms</title></rect>
+<rect class="cpu" x="808.0" y="195" width="7.6" height="12"><title>cpu (pid 14), queue 2, 103 ms</title></rect>
+<rect class="mixed" x="815.6" y="153" width="1.5" height="12"><title>mixed (pid 15), queue 1, 0 ms</title></rect>
+<rect class="cpu" x="815.7" y="195" width="59.3" height="12"><title>cpu (pid 13), queue 2, 808 ms</title></rect>
+<rect class="cpu" x="875.0" y="195" width="44.7" height="12"><title>cpu (pid 14), queue 2, 608 ms</title></rect>
+<rect class="cpu" x="919.7" y="251" width="24.6" height="12"><title>cpu (pid 13), queue 3, 336 ms</title></rect>
+<rect class="cpu" x="944.4" y="251" width="35.6" height="12"><title>cpu (pid 14), queue 3, 485 ms</title></rect>
+<line class="boost" x1="332.4" y1="76" x2="332.4" y2="300"/>
+<line class="boost" x1="689.0" y1="76" x2="689.0" y2="300"/>
+<text class="muted" x="150.0" y="318" text-anchor="middle">0</text>
+<text class="muted" x="223.4" y="318" text-anchor="middle">1</text>
+<text class="muted" x="296.8" y="318" text-anchor="middle">2</text>
+<text class="muted" x="370.2" y="318" text-anchor="middle">3</text>
+<text class="muted" x="443.6" y="318" text-anchor="middle">4</text>
+<text class="muted" x="517.0" y="318" text-anchor="middle">5</text>
+<text class="muted" x="590.4" y="318" text-anchor="middle">6</text>
+<text class="muted" x="663.9" y="318" text-anchor="middle">7</text>
+<text class="muted" x="737.3" y="318" text-anchor="middle">8</text>
+<text class="muted" x="810.7" y="318" text-anchor="middle">9</text>
+<text class="muted" x="884.1" y="318" text-anchor="middle">10</text>
+<text class="muted" x="957.5" y="318" text-anchor="middle">11</text>
+<text class="muted" x="565.0" y="336" text-anchor="middle">seconds since the first job ran</text>
+</svg>

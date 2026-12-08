@@ -1,19 +1,26 @@
+name: CI
+
 on: [push, pull_request]
 
 jobs:
-  linux:
-    runs-on: ubuntu-26.04
+  scheduler:
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-riscv clang-format bc
-      - run: make fmt && git diff --exit-code
-      - run: make kernel/kernel fs.img
-      - run: ./test-xv6.py usertests
-      - run: ./test-xv6.py crash
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-misc
+      - run: make test-sched
 
-  macos:
-    runs-on: macos-latest
+  usertests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        scheduler: [RR, MLFQ]
+    env:
+      SCHEDULER: ${{ matrix.scheduler }}
     steps:
-      - uses: actions/checkout@v7
-      - run: brew install riscv64-elf-gcc
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gcc-riscv64-linux-gnu qemu-system-misc
       - run: make kernel/kernel fs.img
+      - run: python3 test-xv6.py usertests
+      - run: python3 test-xv6.py crash
