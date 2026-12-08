@@ -175,6 +175,8 @@ UPROGS=\
 	$U/_forkbench\
 	$U/_cowcheck\
 	$U/_alarmcheck\
+	$U/_readlink\
+	$U/_symlinkcheck\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)
@@ -225,7 +227,7 @@ check-qemu-version:
 	fi
 
 .PHONY: fmt
-# Scheduler, copy-on-write and alarm tests, and the comparison in docs/results.md.
+# Scheduler, copy-on-write, alarm and symbolic link tests, and the comparison in docs/results.md.
 test:
 	python3 -m unittest discover -s tests -v
 

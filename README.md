@@ -11,6 +11,7 @@ every commit after it is mine, so `git diff <first commit>` shows exactly what I
 | [Copy-on-write `fork()`](#copy-on-write-fork) | Forking a 16 MB process takes 15 pages instead of 4,114 and runs 19 times faster |
 | [CPU schedulers](#pluggable-cpu-scheduler) | FCFS and a multi-level feedback queue beside round-robin, with per-process timing |
 | [User-level alarms](#user-level-alarms) | `sigalarm()` runs a handler periodically; `sigreturn()` resumes where it was |
+| [Symbolic links](#symbolic-links) | `symlink()`, `ln -s` and `readlink`, resolved by path lookup so they work everywhere a path does |
 
 ## Copy-on-write fork
 
@@ -39,6 +40,24 @@ The handler ends with `sigreturn()`, and the interrupted code continues with eve
 register unchanged. The saved registers stay in the kernel, a handler is never
 interrupted by its own alarm, time spent asleep does not count, and `exec()` cancels
 the alarm.
+
+## Symbolic links
+
+```
+$ mkdir d
+$ echo hello > d/file
+$ ln -s file d/link
+$ cat d/link
+hello
+$ readlink d/link
+file
+```
+
+Links are resolved inside path lookup rather than in `open()` alone, so they can point
+to files or directories and work in `exec()`, `chdir()` and in the middle of a path. A
+relative target is found from the directory that holds the link, as on Unix. At most 10
+links are followed, so loops end in an error. `unlink()` and `link()` act on the link
+itself, `O_NOFOLLOW` opens it for reading only, and `ls` shows where it points.
 
 ## Pluggable CPU scheduler
 
@@ -99,12 +118,13 @@ Quit QEMU with `Ctrl-a x`.
 ## Test
 
 ```sh
-make test                              # scheduling, copy-on-write and alarms, in QEMU
+make test                              # all of the above, in QEMU
 make bench                             # regenerate docs/results.md and the graph
 SCHEDULER=MLFQ ./test-xv6.py usertests # xv6's own test suite
 ```
 
-`cowcheck`, `alarmcheck` and `forkbench` can also be run by hand from the xv6 shell.
+`cowcheck`, `alarmcheck`, `symlinkcheck` and `forkbench` can also be run by hand from
+the xv6 shell.
 
 xv6's test suite is run under `RR` and `MLFQ`. It cannot run under `FCFS`, because
 some of its tests expect a spinning process to be preempted.

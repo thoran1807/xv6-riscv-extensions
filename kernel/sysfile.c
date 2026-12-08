@@ -130,7 +130,8 @@ sys_link(void)
     return -1;
 
   begin_op();
-  if ((ip = namei(old)) == 0) {
+  // A hard link to a symbolic link names the link itself.
+  if ((ip = namei_nofollow(old)) == 0) {
     end_op();
     return -1;
   }
@@ -255,13 +256,17 @@ bad:
   return -1;
 }
 
+// target is the contents of a new symbolic link; follow says whether a link
+// already at path stands for what it points to.
 static struct inode *
-create(char *path, short type, short major, short minor)
+create(char *path, short type, short major, short minor, char *target,
+       int follow)
 {
   struct inode *ip, *dp;
   char name[DIRSIZ];
 
-  if ((dp = nameiparent(path, name)) == 0)
+  dp = follow ? nameiparent_follow(path, name) : nameiparent(path, name);
+  if (dp == 0)
     return 0;
 
   ilock(dp);
@@ -303,6 +308,14 @@ create(char *path, short type, short major, short minor)
       goto fail;
   }
 
+  if (type == T_SYMLINK) {
+    // Written before the name appears, so a link is never seen without its
+    // target, and a full disk leaves nothing behind.
+    int n = strlen(target);
+    if (writei(ip, 0, (uint64)target, 0, n) != n)
+      goto fail;
+  }
+
   if (dirlink(dp, name, ip->inum) < 0)
     goto fail;
 
@@ -340,23 +353,32 @@ sys_open(void)
 
   begin_op();
 
+  int follow = !(omode & O_NOFOLLOW);
   if (omode & O_CREATE) {
-    ip = create(path, T_FILE, 0, 0);
+    ip = create(path, T_FILE, 0, 0, 0, follow);
     if (ip == 0) {
       end_op();
       return -1;
     }
   } else {
-    if ((ip = namei(path)) == 0) {
+    ip = follow ? namei(path) : namei_nofollow(path);
+    if (ip == 0) {
       end_op();
       return -1;
     }
     ilock(ip);
-    if (ip->type == T_DIR && omode != O_RDONLY) {
+    if (ip->type == T_DIR && (omode & ~O_NOFOLLOW) != O_RDONLY) {
       iunlockput(ip);
       end_op();
       return -1;
     }
+  }
+
+  // A link itself is only ever opened to read where it points.
+  if (ip->type == T_SYMLINK && (omode & (O_WRONLY | O_RDWR | O_TRUNC))) {
+    iunlockput(ip);
+    end_op();
+    return -1;
   }
 
   if (ip->type == T_DEVICE && (ip->major < 0 || ip->major >= NDEV)) {
@@ -394,6 +416,27 @@ sys_open(void)
   return fd;
 }
 
+// Create path as a symbolic link to target, which need not exist.
+uint64
+sys_symlink(void)
+{
+  char target[MAXPATH], path[MAXPATH];
+  struct inode *ip;
+
+  if (argstr(0, target, MAXPATH) < 0 || argstr(1, path, MAXPATH) < 0 ||
+      target[0] == '\0')
+    return -1;
+
+  begin_op();
+  if ((ip = create(path, T_SYMLINK, 0, 0, target, 0)) == 0) {
+    end_op();
+    return -1;
+  }
+  iunlockput(ip);
+  end_op();
+  return 0;
+}
+
 uint64
 sys_mkdir(void)
 {
@@ -401,7 +444,8 @@ sys_mkdir(void)
   struct inode *ip;
 
   begin_op();
-  if (argstr(0, path, MAXPATH) < 0 || (ip = create(path, T_DIR, 0, 0)) == 0) {
+  if (argstr(0, path, MAXPATH) < 0 ||
+      (ip = create(path, T_DIR, 0, 0, 0, 0)) == 0) {
     end_op();
     return -1;
   }
@@ -421,7 +465,7 @@ sys_mknod(void)
   argint(1, &major);
   argint(2, &minor);
   if ((argstr(0, path, MAXPATH)) < 0 ||
-      (ip = create(path, T_DEVICE, major, minor)) == 0) {
+      (ip = create(path, T_DEVICE, major, minor, 0, 0)) == 0) {
     end_op();
     return -1;
   }

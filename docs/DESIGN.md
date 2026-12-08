@@ -1,6 +1,6 @@
 # Design
 
-[Scheduler](#scheduler) · [Copy-on-write fork](#copy-on-write-fork) · [Alarms](#alarms)
+[Scheduler](#scheduler) · [Copy-on-write fork](#copy-on-write-fork) · [Alarms](#alarms) · [Symbolic links](#symbolic-links)
 
 ## Scheduler
 
@@ -138,3 +138,52 @@ All of it is in `kernel/alarm.c`; `trap.c` calls it twice.
   new program.
 - `sigalarm()` rejects a negative interval and a handler outside the process.
   `sigreturn()` outside a handler returns -1.
+
+## Symbolic links
+
+A symbolic link is an inode of a new type, `T_SYMLINK`, whose data is the target path.
+Nothing checks the target when the link is made, so dangling links are normal.
+
+### Where links are followed
+
+All of it happens in `namex()`, the function every path-taking system call goes through.
+When a component turns out to be a link, the target followed by whatever was left of the
+path becomes the new path, and the walk continues: from the root if the target is
+absolute, otherwise from the directory that was being searched. Following links only in
+`open()` would have been shorter, but relative targets would then be resolved from the
+caller's working directory and silently open the wrong file.
+
+Whether a link in the **final** position is followed depends on the caller:
+
+| Call | Final link |
+|---|---|
+| `open`, `exec`, `chdir` | followed |
+| `open` with `O_NOFOLLOW` | opened itself, read-only |
+| `unlink`, `link` (old path) | the link itself |
+| `symlink`, `mkdir`, `mknod` | the name is taken, so they fail |
+
+`open` with `O_CREATE` on a dangling link creates the file the link points to. This is
+`namex()` in "parent" mode with following on: it stops with the parent directory and
+name of the final target, whether or not that name exists.
+
+### Locking
+
+The walk never holds two inode locks at once, which is what keeps `..` from deadlocking
+against a walk going the other way. It does keep a reference, without the lock, on the
+directory containing a link while reading the link, because a relative target starts
+there.
+
+Following is iterative, in one fixed buffer. The rest of the path may already live in
+that buffer from an earlier link, so it is moved with `memmove` before the target is
+read in front of it. A counter limits one lookup to 10 links, which also ends loops.
+
+### Creating a link without half-made states
+
+`create()` writes the target into the new inode **before** adding the directory entry.
+No other process can ever see a link without its target, and if the disk is full the
+inode is discarded and no name is left behind.
+
+### Limits
+
+Targets are shorter than `MAXPATH` (128), and so is the path produced by expanding one.
+A final link given with a trailing slash is treated like one without.

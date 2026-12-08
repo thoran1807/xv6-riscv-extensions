@@ -47,3 +47,4 @@ entry("waitstat");
 entry("schedtrace");
 entry("sigalarm");
 entry("sigreturn");
+entry("symlink");

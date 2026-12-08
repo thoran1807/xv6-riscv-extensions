@@ -5,11 +5,16 @@
 int
 main(int argc, char *argv[])
 {
-  if (argc != 3) {
-    fprintf(2, "Usage: ln old new\n");
+  int soft = argc > 1 && strcmp(argv[1], "-s") == 0;
+
+  if (argc != 3 + soft) {
+    fprintf(2, "Usage: ln [-s] target path\n");
     exit(1);
   }
-  if (link(argv[1], argv[2]) < 0)
-    fprintf(2, "link %s %s: failed\n", argv[1], argv[2]);
+  char *target = argv[1 + soft], *path = argv[2 + soft];
+  if ((soft ? symlink(target, path) : link(target, path)) < 0) {
+    fprintf(2, "ln %s %s: failed\n", target, path);
+    exit(1);
+  }
   exit(0);
 }

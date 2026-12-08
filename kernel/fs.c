@@ -684,14 +684,38 @@ skipelem(char *path, char *name)
   return path;
 }
 
+// The symbolic link ip has been reached with rest still to be looked up. Write
+// the path to look up instead, the link's target followed by rest, into buf.
+// rest may point into buf. ip must be locked.
+static int
+expand(struct inode *ip, char *rest, char *buf)
+{
+  uint n = ip->size;
+  int len = strlen(rest);
+
+  if (n == 0 || n + (len ? len + 1 : 0) >= MAXPATH)
+    return -1;
+  if (len)
+    memmove(buf + n + 1, rest, len + 1);
+  if (readi(ip, 0, (uint64)buf, 0, n) != n)
+    return -1;
+  buf[n] = len ? '/' : '\0';
+  return 0;
+}
+
 // Look up and return the inode for a path name.
 // If parent != 0, return the inode for the parent and copy the final
 // path element into name, which must have room for DIRSIZ bytes.
+// Symbolic links before the final element are always followed; one in the
+// final position is followed only if follow != 0. A relative target starts
+// from the directory that holds the link.
 // Must be called inside a transaction since it calls iput().
 static struct inode *
-namex(char *path, int nameiparent, char *name)
+namex(char *path, int parent, int follow, char *name)
 {
   struct inode *ip, *next;
+  char expanded[MAXPATH];
+  int links = 0;
 
   if (*path == '/')
     ip = iget(ROOTDEV, ROOTINO);
@@ -699,6 +723,8 @@ namex(char *path, int nameiparent, char *name)
     ip = idup(myproc()->cwd);
 
   while ((path = skipelem(path, name)) != 0) {
+    int last = *path == '\0';
+
     ilock(ip);
     if (ip->type != T_DIR) {
       iunlockput(ip);
@@ -708,19 +734,46 @@ namex(char *path, int nameiparent, char *name)
       iunlockput(ip);
       return 0;
     }
-    if (nameiparent && *path == '\0') {
+    if (parent && last && !follow) {
       // Stop one level early.
       iunlock(ip);
       return ip;
     }
-    if ((next = dirlookup(ip, name, 0)) == 0) {
-      iunlockput(ip);
-      return 0;
+    next = dirlookup(ip, name, 0);
+    // Never hold two inode locks. The reference to ip is kept, because a
+    // relative link target starts there.
+    iunlock(ip);
+
+    if (next != 0 && (!last || follow)) {
+      ilock(next);
+      if (next->type == T_SYMLINK) {
+        if (++links > MAXSYMLINKS || expand(next, path, expanded) < 0) {
+          iunlockput(next);
+          iput(ip);
+          return 0;
+        }
+        iunlockput(next);
+        path = expanded;
+        if (*path == '/') {
+          iput(ip);
+          ip = iget(ROOTDEV, ROOTINO);
+        }
+        continue;
+      }
+      iunlock(next);
     }
-    iunlockput(ip);
+
+    if (parent && last) {
+      if (next)
+        iput(next);
+      return ip;
+    }
+    iput(ip);
+    if (next == 0)
+      return 0;
     ip = next;
   }
-  if (nameiparent) {
+  if (parent) {
     iput(ip);
     return 0;
   }
@@ -731,11 +784,27 @@ struct inode *
 namei(char *path)
 {
   char name[DIRSIZ];
-  return namex(path, 0, name);
+  return namex(path, 0, 1, name);
+}
+
+// Like namei(), but a final symbolic link is returned itself.
+struct inode *
+namei_nofollow(char *path)
+{
+  char name[DIRSIZ];
+  return namex(path, 0, 0, name);
 }
 
 struct inode *
 nameiparent(char *path, char *name)
 {
-  return namex(path, 1, name);
+  return namex(path, 1, 0, name);
+}
+
+// Like nameiparent(), but if the final element is a symbolic link, return the
+// parent and name of what it points to, which need not exist.
+struct inode *
+nameiparent_follow(char *path, char *name)
+{
+  return namex(path, 1, 1, name);
 }
