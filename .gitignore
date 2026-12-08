@@ -1,0 +1,13 @@
+*.o
+*.d
+*.asm
+*.sym
+*.log
+kernel/kernel
+user/_*
+user/usys.S
+mkfs/mkfs
+fs.img
+.gdbinit
+.sched-config
+__pycache__/
