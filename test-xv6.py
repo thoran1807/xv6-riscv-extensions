@@ -32,7 +32,17 @@ class QEMU(object):
         self.output = ""
         self.outbytes = bytearray()
         self.reported = 0
-        time.sleep(1)
+        self.wait_for_shell()
+
+    def wait_for_shell(self):
+        # Input typed before the console is set up is lost.
+        deadline = time.time() + 60
+        while "init: starting sh" not in self.output:
+            if time.time() > deadline:
+                self.error("init: starting sh")
+            time.sleep(0.1)
+            self.read()
+        time.sleep(0.5)
 
     def reset_fs(self):
         try:
