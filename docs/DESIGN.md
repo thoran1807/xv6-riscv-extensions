@@ -1,6 +1,6 @@
 # Design
 
-[Scheduler](#scheduler) · [Copy-on-write fork](#copy-on-write-fork) · [Alarms](#alarms) · [Symbolic links](#symbolic-links)
+[Scheduler](#scheduler) · [Copy-on-write fork](#copy-on-write-fork) · [Alarms](#alarms) · [Symbolic links](#symbolic-links) · [Filesystem log admission](#filesystem-log-admission)
 
 ## Scheduler
 
@@ -187,3 +187,38 @@ inode is discarded and no name is left behind.
 
 Targets are shorter than `MAXPATH` (128), and so is the path produced by expanding one.
 A final link given with a trailing slash is treated like one without.
+
+## Filesystem log admission
+
+### The symptom
+
+xv6's crash recovery test starts six processes that write continuously, kills the
+machine after two seconds and expects all six files to be on disk. Under MLFQ the last
+file was often missing: 13 failures in 30 runs.
+
+### The cause
+
+The log has room for a limited number of concurrent operations, and the rest sleep in
+`begin_op()`. When space frees up, `wakeup()` wakes all of them and whoever runs first
+takes it. A writer that kept being scheduled after the others lost every time. Timing
+how long each of the six waited to create its file, over eight boots with 3 CPUs:
+
+| Wait of the sixth writer | median | worst |
+|---|---:|---:|
+| Round-robin | 412 ms | 1,471 ms |
+| MLFQ | 2,231 ms | 2,695 ms |
+| Round-robin, arrival-order admission | 103 ms | 133 ms |
+| MLFQ, arrival-order admission | 124 ms | 141 ms |
+
+My first fix changed how MLFQ breaks ties within a level. It passed twelve runs in a
+row and then failed four of the next sixteen, so I reverted it and measured the wait
+directly. The queue for the log was the problem, not the scheduler's choice.
+
+### The fix
+
+`begin_op()` hands out tickets and admits callers in that order. Every operation
+reserves the same number of blocks, so a caller behind the head of the line could not
+have fitted when the head did not. The cost: after space frees up, nobody else starts
+until the head has been scheduled. With the change, 40 crash test runs under MLFQ had no
+failures.
+

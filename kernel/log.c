@@ -44,6 +44,8 @@ struct log {
   int committing;  // in commit(), please wait.
   int dev;
   int ncommit;
+  uint next_ticket; // handed to the next caller of begin_op()
+  uint serving;     // ticket that may join the transaction next
   struct logheader lh;
 };
 struct log log;
@@ -125,28 +127,27 @@ recover_from_log(void)
 }
 
 // called at the start of each FS system call.
+// Callers join in arrival order. wakeup() wakes every waiter, and
+// without tickets the ones scheduled first could take the log space
+// again and again while the others starved.
 void
 begin_op(void)
 {
   acquire(&log.lock);
-  while (1) {
-    if (log.committing) {
-      sleep_prepare(&log);
-      release(&log.lock);
-      sleep();
-      acquire(&log.lock);
-    } else if (log.lh.n + (log.outstanding + 1) * MAXOPBLOCKS > LOGBLOCKS) {
-      // this op might exhaust log space; wait for commit.
-      sleep_prepare(&log);
-      release(&log.lock);
-      sleep();
-      acquire(&log.lock);
-    } else {
-      log.outstanding += 1;
-      release(&log.lock);
-      break;
-    }
+  uint ticket = log.next_ticket++;
+  // wait for our turn, for any commit to finish, and until this op
+  // cannot exhaust log space.
+  while (ticket != log.serving || log.committing ||
+         log.lh.n + (log.outstanding + 1) * MAXOPBLOCKS > LOGBLOCKS) {
+    sleep_prepare(&log);
+    release(&log.lock);
+    sleep();
+    acquire(&log.lock);
   }
+  log.outstanding += 1;
+  log.serving += 1;
+  wakeup(&log); // the next ticket may fit too
+  release(&log.lock);
 }
 
 // called at the end of each FS system call.

@@ -12,6 +12,7 @@ every commit after it is mine, so `git diff <first commit>` shows exactly what I
 | [CPU schedulers](#pluggable-cpu-scheduler) | FCFS and a multi-level feedback queue beside round-robin, with per-process timing |
 | [User-level alarms](#user-level-alarms) | `sigalarm()` runs a handler periodically; `sigreturn()` resumes where it was |
 | [Symbolic links](#symbolic-links) | `symlink()`, `ln -s` and `readlink`, resolved by path lookup so they work everywhere a path does |
+| [Fair filesystem log](docs/DESIGN.md#filesystem-log-admission) | Fixed writer starvation in xv6's log: the worst wait to start a write fell from 2.7 s to 0.14 s |
 
 ## Copy-on-write fork
 
